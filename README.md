@@ -1,6 +1,6 @@
 # Book Social App
 
-Kitaplar ve alıntılar etrafında kurulu, çok dilli bir sosyal medya uygulaması. Okurlar kitap ve yazar arar, takip eder; kitaplar hakkında yorum, inceleme ve alıntı paylaşır.
+Kitaplar ve alıntılar etrafında kurulu, çok dilli bir sosyal medya uygulaması. Okurlar kitap ve yazar arar, takip eder; kitaplar hakkında yorum, inceleme ve alıntı paylaşır, okumalarını kaydeder ve kitap kulüplerinde buluşur.
 
 **Durum:** Tasarım aşaması. Henüz kod yok, dokümanlar incelemede.
 

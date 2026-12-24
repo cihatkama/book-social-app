@@ -1,6 +1,6 @@
 # Yazılım Tasarım Dokümanı
 
-Sürüm 0.1 (taslak), 24 Aralık 2026. Dayanağı: [İster dokümanı](01-isterler.md). Kararların gerekçeleri [karar kayıtlarında](kararlar/README.md).
+Sürüm 0.2 (taslak), 24 Aralık 2026. Dayanağı: [İster dokümanı](01-isterler.md). Kararların gerekçeleri [karar kayıtlarında](kararlar/README.md).
 
 ## 1. Genel bakış
 
@@ -30,7 +30,9 @@ Tek uygulama olarak yayımlanan, içeride modüllere ayrılmış bir yapı (mod�
 | --- | --- | --- |
 | `Identity` | Üyelik, giriş, profil, engelleme | `users`, `user_blocks` |
 | `Catalog` | Eser, baskı, yazar, arama, dış kaynaktan veri alma | `works`, `editions`, `authors`, `work_authors`, `external_refs` |
-| `Community` | Yorum, inceleme, alıntı, takip, duvar, akış | `posts`, `work_follows`, `author_follows` |
+| `Community` | Yorum, inceleme, alıntı, takip, duvar, akış | `posts`, `work_follows`, `author_follows`, `user_follows` |
+| `Reading` | Okuma durumu, sayfa kaydı, raporlar | `readings`, `reading_logs` |
+| `Clubs` | Kulüp, üyelik, kulüp kitabı, tartışma | `clubs`, `club_members`, `club_readings`, `club_topics`, `club_messages` |
 | `Moderation` | Şikâyet, kaldırma kararı | `reports`, `moderation_actions` |
 
 Kurallar:
@@ -45,7 +47,7 @@ Kurallar:
 src/
   Api/                  Uygulamanın giriş noktası
   Modules/
-    Identity/  Catalog/  Community/  Moderation/
+    Identity/  Catalog/  Community/  Reading/  Clubs/  Moderation/
 tests/
 apps/
   web/                  React
@@ -70,7 +72,17 @@ erDiagram
   WORKS ||--o{ WORK_FOLLOWS : ""
   USERS ||--o{ AUTHOR_FOLLOWS : ""
   AUTHORS ||--o{ AUTHOR_FOLLOWS : ""
+  USERS ||--o{ USER_FOLLOWS : "takip eder"
   USERS ||--o{ REPORTS : "bildirir"
+  USERS ||--o{ READINGS : "okur"
+  WORKS ||--o{ READINGS : ""
+  READINGS ||--o{ READING_LOGS : "günlük kayıt"
+  CLUBS ||--o{ CLUB_MEMBERS : ""
+  USERS ||--o{ CLUB_MEMBERS : ""
+  CLUBS ||--o{ CLUB_READINGS : "okuduğu kitaplar"
+  WORKS ||--o{ CLUB_READINGS : ""
+  CLUBS ||--o{ CLUB_TOPICS : ""
+  CLUB_TOPICS ||--o{ CLUB_MESSAGES : ""
 ```
 
 ### Katalog
@@ -109,6 +121,32 @@ Veritabanı kısıtları:
 - Duvar için `(user_id, id desc)`, kitap sayfası için `(work_id, type, id desc)` dizinleri bulunur.
 
 Üye kendi paylaşımını silince kayıt kalıcı olarak silinir. Moderatör kaldırınca `removed` olur ve itiraz için saklanır; saklama süresi yayından önce belirlenecek.
+
+### Okuma takibi
+
+| Tablo | Önemli alanlar |
+| --- | --- |
+| `readings` | `id`, `user_id`, `work_id`, `edition_id` (isteğe bağlı), `status`, `started_on`, `finished_on`, `page_count` (isteğe bağlı) |
+| `reading_logs` | `reading_id`, `logged_on`, `pages_read`; `(reading_id, logged_on)` tekil |
+
+- `status`: `want_to_read`, `reading`, `finished`, `abandoned`.
+- Bir üyenin bir eserde aynı anda en fazla bir açık okuması olur (`want_to_read` veya `reading`, kısmi tekil dizin). Kitabı yeniden okumak yeni satır açar.
+- Üyenin kitap için güncel durumu en son okumasıdır.
+- `logged_on` saat içermeyen bir tarihtir ve üyenin saat dilimine göre belirlenir. Bunun için `users` tablosunda `time_zone` tutulur.
+
+### Kitap kulüpleri
+
+| Tablo | Önemli alanlar |
+| --- | --- |
+| `clubs` | `id`, `name`, `description`, `language`, `join_policy` (`open`, `approval`), `status` |
+| `club_members` | `club_id`, `user_id`, `role` (`owner`, `moderator`, `member`), `status` (`pending`, `active`, `banned`) |
+| `club_readings` | `id`, `club_id`, `work_id`, `starts_on`, `ends_on` |
+| `club_topics` | `id`, `club_id`, `club_reading_id` (isteğe bağlı), `author_id`, `title` |
+| `club_messages` | `id`, `topic_id`, `author_id`, `body`, `has_spoiler`, `status` |
+
+Kulüp mesajları `posts` tablosuna girmez: bir esere bağlı olmaları gerekmez, görünürlükleri üyeliğe bağlıdır ve üyenin duvarında gösterilmezler.
+
+`reports` tablosu şikâyet edilen şeyi `target_type` (`post`, `club_message`, `club`, `user`) ve `target_id` ile gösterir.
 
 ## 4. Önemli akışlar
 
@@ -165,7 +203,7 @@ Sonuç: Open Library başlangıç kaynağı olarak yeterli. Asıl sorun eksik ki
 ### 4.3 Duvar ve akış
 
 - **Duvar:** Üyenin `posts` kayıtları, yeniden eskiye.
-- **Akış:** Takip edilen eserlerin veya takip edilen yazarların eserlerinin paylaşımları. İstek anında sorgulanır, önceden kopyalanmaz. Bu ölçekte en basit çözüm budur.
+- **Akış:** Takip edilen üyelerin paylaşımları ile takip edilen eserlerin ve takip edilen yazarların eserlerinin paylaşımları. Aynı paylaşım bir kez döner. İstek anında sorgulanır, önceden kopyalanmaz. Bu ölçekte en basit çözüm budur.
 - Engellenen üyelerin ve kaldırılan paylaşımların süzülmesi tek ortak sorgu katmanında yapılır, her listede tekrarlanmaz.
 - Sayfalama, son görülen kaydın kimliğiyle yapılır; yeni paylaşım geldiğinde liste kaymaz.
 
@@ -175,6 +213,20 @@ Sonuç: Open Library başlangıç kaynağı olarak yeterli. Asıl sorun eksik ki
 - Web, JavaScript'in okuyamadığı `HttpOnly`, `Secure`, `SameSite` çerezle çalışır; değişiklik yapan isteklerde CSRF koruması uygulanır.
 - Mobil, kısa ömürlü erişim anahtarı ve yenileme anahtarı kullanır; ikisi de telefonun güvenli deposunda tutulur.
 - Giriş, üyelik, şifre sıfırlama ve paylaşım uçlarında istek sınırı bulunur.
+
+### 4.5 Okuma raporları
+
+- Raporlar istek anında `reading_logs` ve `readings` tablolarından hesaplanır. Bir üyenin yılda en çok birkaç yüz kaydı olacağı için önceden hesaplanmış tabloya gerek yok.
+- Okunan sayfa `reading_logs` toplamından, biten kitap `finished_on` tarihinden sayılır.
+- Hafta pazartesi başlar (ISO 8601).
+- Yanıt hem dönem toplamlarını hem grafik için ara değerleri içerir: gün için kitaplar, hafta ve ay için günler, yıl için aylar.
+- Uç yalnız oturum sahibinin verisini döndürür.
+
+### 4.6 Kulüp yetkileri
+
+- Her kulüp isteğinde üyelik ve rol sunucuda denetlenir; istemcinin düğmeyi gizlemesine güvenilmez.
+- Onaylı kulübün konu ve mesajları üye olmayana `404` döner, adı ve açıklaması görünür.
+- Kulüp yöneticisi yalnız kendi kulübünde yetkilidir. Site moderatörü şikâyet üzerine her kulübe müdahale edebilir.
 
 ## 5. API taslağı
 
@@ -195,6 +247,18 @@ Tüm yollar `/api/v1` altındadır. 🔒 giriş ister.
 | `PATCH` ve `DELETE /posts/{id}` 🔒 | Kendi paylaşımımı düzenle, sil |
 | `GET /users/{username}`, `GET /users/{username}/posts?type=` | Profil ve duvar |
 | `GET /feed` 🔒 | Akışım |
+| `PUT` ve `DELETE /users/{username}/follow` 🔒 | Üyeyi takip et, bırak |
+| `GET /users/{username}/followers`, `/following` | Takipçiler, takip edilenler |
+| `PUT /works/{id}/reading` 🔒 | Okuma durumunu belirle |
+| `GET /users/{username}/readings?status=` | Okuma listeleri |
+| `PUT` ve `DELETE /readings/{id}/logs/{date}` 🔒 | Günün sayfa kaydını yaz, sil |
+| `GET /me/reading-report?period=day\|week\|month\|year&date=` 🔒 | Okuma raporu |
+| `GET /clubs?q=`, `POST /clubs` 🔒 | Kulüp ara, kur |
+| `GET`, `PATCH`, `DELETE /clubs/{id}` | Kulüp sayfası, düzenleme ve kapatma (yönetici) |
+| `POST /clubs/{id}/join`, `/leave` 🔒 | Katıl, ayrıl |
+| `GET /clubs/{id}/members`, `PATCH` ve `DELETE /clubs/{id}/members/{username}` 🔒 | Üyeleri yönet |
+| `PUT /clubs/{id}/current-reading` 🔒 | Kulübün kitabını belirle |
+| `GET` ve `POST /clubs/{id}/topics`, `/topics/{topicId}/messages` 🔒 | Tartışmalar |
 | `PUT` ve `DELETE /users/{username}/block` 🔒 | Engelle, kaldır |
 | `POST /reports` 🔒 | Şikâyet et |
 | `GET /moderation/reports`, `POST /moderation/reports/{id}/resolve` 🔒 | Moderatör işlemleri |
@@ -224,15 +288,25 @@ flowchart TD
   Kitap --> Duvar
   Ana --> Giris["Giriş / Üyelik"]
   Duvar --> Ayar["Ayarlar: profil, dil, hesap silme"]
+  Ana --> Okuma["Okumalarım"]
+  Kitap --> Okuma
+  Okuma --> Rapor["Okuma raporu"]
+  Ana --> Kulupler["Kulüpler"]
+  Kulupler --> Kulup["Kulüp sayfası"]
+  Kulup --> Konu["Konu ve mesajlar"]
 ```
 
 | Ekran | İçerik |
 | --- | --- |
 | Ana sayfa | Üyeye akış; ziyaretçiye arama kutusu ve son paylaşımlar |
 | Arama | Kitap ve yazar sekmeleri |
-| Kitap | Kapak, künye, ortalama puan, takip düğmesi; İncelemeler, Alıntılar, Yorumlar sekmeleri |
+| Kitap | Kapak, künye, ortalama puan, takip düğmesi, okuma durumu; İncelemeler, Alıntılar, Yorumlar sekmeleri |
 | Yazar | Kısa bilgi, takip düğmesi, kitap listesi |
-| Duvar | Üye bilgisi ve paylaşımları |
+| Duvar | Üye bilgisi, takip düğmesi, paylaşımları ve okuma listeleri |
+| Okumalarım | Dört okuma durumu, bugünkü sayfa kaydı |
+| Okuma raporu | Gün, hafta, ay, yıl seçimi; toplamlar ve grafik |
+| Kulüpler | Kulüplerim, kulüp arama, yeni kulüp |
+| Kulüp | Şu an okunan kitap, tartışma konuları, üyeler |
 | Moderasyon | Bekleyen şikâyetler (yalnız web) |
 
 Görsel tasarım, bu akış onaylandıktan sonra ayrı bir çalışma olarak hazırlanır.
@@ -241,8 +315,8 @@ Görsel tasarım, bu akış onaylandıktan sonra ayrı bir çalışma olarak haz
 
 | Test türü | Neyi doğrular |
 | --- | --- |
-| Birim | İş kuralları: tek inceleme, uzunluk sınırları, metin sadeleştirme |
-| Entegrasyon | API ve gerçek PostgreSQL birlikte |
+| Birim | İş kuralları: tek inceleme, uzunluk sınırları, metin sadeleştirme, rapor dönemleri ve saat dilimi |
+| Entegrasyon | API ve gerçek PostgreSQL birlikte, kulüp yetkileri dahil |
 | Mimari | Modül sınırları |
 | Uçtan uca | Üye ol, kitap bul, alıntı ekle, duvarda gör |
 
@@ -252,9 +326,11 @@ Her pull request'te derleme, testler ve çeviri kontrolü çalışır. Ana dala 
 
 | Adım | Bitiş | Çıktı |
 | --- | --- | --- |
-| 1. İster ve tasarım | 10 Ocak | Onaylı dokümanlar, kitap verisi testi |
+| 1. İster ve tasarım | 10 Ocak | Onaylı dokümanlar |
 | 2. Temel sistem | 14 Şubat | Üyelik, arama, kitap ve yazar sayfaları, Türkçe ve İngilizce arayüz, ilk web yayını |
-| 3. Sosyal özellikler | 31 Mart | Takip, paylaşımlar, duvar, akış, moderasyon |
-| 4. Mobil ve yayın | 1 Mayıs | Mobil test sürümü, son testler, portfolyo sunumu |
+| 3. Sosyal özellikler ve okuma takibi | 28 Mart | Üye, kitap ve yazar takibi, paylaşımlar, duvar, akış, moderasyon, okuma durumu ve sayfa kaydı |
+| 4. Raporlar, kulüpler ve web yayını | 1 Mayıs | Okuma raporları, kitap kulüpleri, son testler |
+| 5. Mobil | 1 Temmuz | Mobil uygulama, mağaza süreci |
 
-Google Play'in 14 günlük kapalı testi nedeniyle, mağaza yayını isteniyorsa mobil iskeletin Mart ayında başlaması gerekir.
+- 15 Nisan kontrol noktasıdır: temel kulüp akışı çalışmıyorsa kulüpler web yayınından sonraya kayar.
+- Google Play'in 14 günlük kapalı testi nedeniyle mobil test sürümü en geç Haziran başında hazır olmalıdır.
