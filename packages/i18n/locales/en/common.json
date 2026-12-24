@@ -1,0 +1,40 @@
+{
+  "app": { "name": "Book Social", "tagline": "Where readers meet around books and quotes." },
+  "nav": { "home": "Home", "language": "Language", "skipToContent": "Skip to content" },
+  "search": {
+    "label": "Search for a book or author",
+    "placeholder": "Title, author or ISBN",
+    "submit": "Search",
+    "resultsFor": "Results for “{{query}}”",
+    "works": "Books",
+    "authors": "Authors",
+    "count_one": "{{count}} book",
+    "count_other": "{{count}} books",
+    "empty": "We found nothing that matches. Check the spelling or try a shorter phrase.",
+    "partial": "Our book source is not answering right now, so some results may be missing. Try again shortly."
+  },
+  "work": {
+    "by": "By",
+    "originalTitle": "Original title",
+    "firstPublished": "First published",
+    "editions": "Editions",
+    "publisher": "Publisher",
+    "language": "Language",
+    "isbn": "ISBN",
+    "unknown": "Unknown",
+    "coverAlt": "Cover of {{title}}"
+  },
+  "author": {
+    "works": "Books",
+    "noWorks": "This author has no books in our catalog yet."
+  },
+  "status": { "loading": "Loading…", "retry": "Try again", "backHome": "Back to home" },
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "query_too_short": "Type at least two letters or digits.",
+    "query_too_long": "The search text is too long.",
+    "work_not_found": "We could not find this book.",
+    "author_not_found": "We could not find this author.",
+    "page_not_found": "This page does not exist."
+  }
+}

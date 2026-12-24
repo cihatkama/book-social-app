@@ -1,0 +1,79 @@
+{
+    "numFound": 3,
+    "start": 0,
+    "numFoundExact": true,
+    "num_found": 3,
+    "documentation_url": "https://openlibrary.org/dev/docs/api/search",
+    "q": "satranc zweig",
+    "offset": null,
+    "docs": [
+        {
+            "author_key": [
+                "OL26439A"
+            ],
+            "author_name": [
+                "Stefan Zweig"
+            ],
+            "cover_i": 5548285,
+            "edition_count": 245,
+            "first_publish_year": 1943,
+            "key": "/works/OL28429W",
+            "title": "Schachnovelle",
+            "editions": {
+                "numFound": 245,
+                "start": 0,
+                "numFoundExact": true,
+                "docs": [
+                    {
+                        "key": "/books/OL35646429M",
+                        "title": "Satranc",
+                        "cover_i": 12353413,
+                        "language": [
+                            "tur"
+                        ],
+                        "publisher": [
+                            "Dogu Bati Yayinlari"
+                        ],
+                        "isbn": [
+                            "9789758717873",
+                            "9758717871"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "author_key": [
+                "OL9890147A"
+            ],
+            "author_name": [
+                "Thomas Humeau"
+            ],
+            "cover_i": 12208112,
+            "edition_count": 1,
+            "first_publish_year": 2018,
+            "key": "/works/OL26210963W",
+            "title": "Satranç",
+            "editions": {
+                "numFound": 1,
+                "start": 0,
+                "numFoundExact": true,
+                "docs": [
+                    {
+                        "key": "/books/OL35365927M",
+                        "title": "Satranç",
+                        "cover_i": 12208112,
+                        "publisher": [
+                            "Alfa Yaynlar",
+                            "Alfa Yayınları"
+                        ],
+                        "isbn": [
+                            "9786051718316",
+                            "6051718311"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}
