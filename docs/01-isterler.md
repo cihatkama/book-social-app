@@ -53,6 +53,7 @@ Bu terimler kodda, arayüzde ve dokümanlarda aynı anlamda kullanılır.
 | F-11 | Kitap sayfası: künye, baskılar, yorumlar, incelemeler, alıntılar | Olmalı | ✓ | ✓ |
 | F-12 | Yazar sayfası: kısa bilgi ve kitapları | Olmalı | ✓ | ✓ |
 | F-13 | Bulunamayan kitabı elle ekleme (moderatör onayıyla) | İyi olur | ✓ | |
+| F-14 | Moderatörün yinelenen eser kayıtlarını birleştirmesi | Olmalı | ✓ | |
 | **Takip** | | | | |
 | F-20 | Kitabı takip etme ve bırakma | Olmalı | ✓ | ✓ |
 | F-21 | Yazarı takip etme ve bırakma | Olmalı | ✓ | ✓ |
@@ -155,7 +156,8 @@ Bu bölüm hukuki görüş değildir. Gerçek kullanıcılara açmadan önce bir
 
 | Risk | Etki | Önlem |
 | --- | --- | --- |
-| Açık kaynaklarda Türkçe kitap verisi yetersiz kalabilir | Yüksek | Kodlamaya geçmeden örnek kitaplarla test, elle ekleme (F-13) |
+| Kitap verisinde yinelenen kayıtlar yorumları farklı sayfalara bölebilir ([test sonucu](02-yazilim-tasarimi.md#41-arama-ve-kitap-verisi)) | Yüksek | Birleştirme adaylarını işaretleme, moderatör onayı (F-14) |
+| Az bilinen veya yeni Türkçe kitaplar kaynakta bulunmayabilir | Orta | Elle ekleme (F-13) |
 | Frontend öğrenme süresi takvimi uzatabilir | Yüksek | Önce web; mobil kapsamı dar |
 | Mobil mağaza süreci uzayabilir | Orta | Yeni kişisel Google Play hesapları [en az 12 kişiyle 14 gün kapalı test](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en) yapmak zorunda; test en geç Nisan başında başlamalı |
 | Kapsam büyüyebilir | Orta | Yeni fikirler önce "Sonra" listesine girer |

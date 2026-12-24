@@ -137,7 +137,23 @@ sequenceDiagram
 
 **Kaynak seçimi:** Kalıcı katalog için ilk aday Open Library. Internet Archive, bu veriler üzerinde [yeni bir hak iddia etmediğini](https://openlibrary.org/developers/licensing) belirtiyor ama bazı katkılarda mevcut haklar olabileceğini de ekliyor. Google Books ise genel koşullarında, açık izin yoksa içerikten [veritabanı oluşturmayı ve kalıcı kopya tutmayı yasaklıyor](https://developers.google.com/terms/); ayrıca uygulamadan [ücret alınmasına izin vermiyor](https://developers.google.com/books/terms.html). Bu yüzden Google Books'a yalnız yedek ve kalıcı kayıt yapmayan bir kaynak olarak bakıyoruz.
 
-**Türkçe kapsam henüz ölçülmedi.** Test sonucu bu bölüme eklenecek ve kaynak kararı ona göre kesinleşecek.
+**Türkçe kapsam testi (24 Aralık 2026):** Bilinen 18 Türk romanı ve 7 çeviri kitap Open Library'de arandı.
+
+| Ölçüt | Sonuç |
+| --- | --- |
+| Kitap bulundu | 25 / 25 |
+| Türkçe baskı olarak etiketlenmiş | 24 / 25 (*Serenad* kaydında dil bilgisi yok) |
+| Bakılan baskılarda ISBN var | 20 / 25 |
+| Bakılan baskılarda kapak var | 16 / 25 |
+| Aynı kitap birden çok eser kaydına bölünmüş | 14 / 25 |
+
+Her kitapta ilk beş sonuca ve her sonucun öne çıkan tek baskısına bakıldı; ISBN ve kapak oranı gerçekte daha yüksek olabilir. Örnek yalnız tanınmış kitaplardan oluştuğu için yeni çıkan veya az bilinen kitapların kapsamı hâlâ bilinmiyor.
+
+Sonuç: Open Library başlangıç kaynağı olarak yeterli. Asıl sorun eksik kitap değil, yinelenen kayıtlar. Bu nedenle:
+
+- Aynı yazar ve sadeleştirilmiş aynı başlığa sahip eserler birleştirme adayı olarak işaretlenir, moderatör onaylar (F-14).
+- Kapağı olmayan kitaplar için başlık ve yazar adından üretilen bir kapak gösterilir.
+- Dil bilgisi olmayan baskılar aramadan elenmez.
 
 ### 4.2 Arama metni ve diller
 
