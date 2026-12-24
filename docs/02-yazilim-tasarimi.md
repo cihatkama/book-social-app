@@ -89,11 +89,12 @@ erDiagram
 
 | Tablo | Önemli alanlar |
 | --- | --- |
-| `works` | `id`, `original_title`, `original_language`, `first_publish_year`, `rating_sum`, `rating_count` |
+| `works` | `id`, `original_title`, `first_publish_year`, `source_edition_count`, `search_text` (bütün adlar ve yazarlar, sadeleştirilmiş). Puan alanları inceleme özelliğiyle eklenir |
 | `editions` | `id`, `work_id`, `title`, `language`, `isbn13` (tekil, boş olabilir), `publisher`, `page_count`, `cover_url`, `search_title` |
 | `authors` | `id`, `name`, `birth_year`, `death_year`, `search_name` |
 | `work_authors` | `work_id`, `author_id`, `role`, `position` |
-| `external_refs` | `source`, `external_id`, `entity_type`, `entity_id`, `fetched_at` |
+| `external_refs` | `source`, `external_id`, `entity_type`, `entity_id` |
+| `external_searches` | `source`, `query`, `language`, `searched_at`; aynı aramayı 7 gün içinde kaynağa yeniden sormamak için |
 
 Yorum, inceleme, alıntı ve takip **esere** bağlanır, baskıya değil. Böylece bir kitabın Türkçe ve İspanyolca okurları aynı sayfada buluşur.
 
@@ -171,7 +172,8 @@ sequenceDiagram
 
 - Dış kaynak yavaşlar veya hata verirse yerel sonuçlar yine gösterilir.
 - Kaynaklar `IBookCatalogProvider` arayüzünün arkasındadır; kaynak değişince geri kalan kod etkilenmez.
-- Kayıtlar önce dış kimlikle, sonra ISBN ile eşleştirilir. Emin olunamayan eşleşmeler otomatik birleştirilmez.
+- Kayıtlar önce dış kimlikle eşleştirilir. Kimlik yeniyse, aynı adlı bir yazar **ve** aynı ISBN ya da aynı başlık varsa otomatik birleştirilir (büyük harf ve aksan farkı gözetilmez). Diğer durumlarda ayrı eser olarak kalır.
+- Kaynağa 10'dan az yerel sonuç varken sorulur ve 8 saniyeden fazla beklenmez. Denemelerde yanıtı 1 ile 5 saniye arasında sürdü, bir kez de süre aşıldı. N-01 hız hedefi bu ilk aramalarda tutmaz; çözümü toplu veriyi önceden yüklemektir ve yayından önce ele alınacak.
 
 **Kaynak seçimi:** Kalıcı katalog için ilk aday Open Library. Internet Archive, bu veriler üzerinde [yeni bir hak iddia etmediğini](https://openlibrary.org/developers/licensing) belirtiyor ama bazı katkılarda mevcut haklar olabileceğini de ekliyor. Google Books ise genel koşullarında, açık izin yoksa içerikten [veritabanı oluşturmayı ve kalıcı kopya tutmayı yasaklıyor](https://developers.google.com/terms/); ayrıca uygulamadan [ücret alınmasına izin vermiyor](https://developers.google.com/books/terms.html). Bu yüzden Google Books'a yalnız yedek ve kalıcı kayıt yapmayan bir kaynak olarak bakıyoruz.
 
@@ -189,7 +191,8 @@ Her kitapta ilk beş sonuca ve her sonucun öne çıkan tek baskısına bakıld�
 
 Sonuç: Open Library başlangıç kaynağı olarak yeterli. Asıl sorun eksik kitap değil, yinelenen kayıtlar. Bu nedenle:
 
-- Aynı yazar ve sadeleştirilmiş aynı başlığa sahip eserler birleştirme adayı olarak işaretlenir, moderatör onaylar (F-14).
+- Aynı yazar ve aynı başlığa sahip kayıtlar alınırken birleştirilir. İlk denemede *Tutunamayanlar*'ın altı kaydı teke indi. Yazar adı farklı yazılmış olanlar (örnek: "Dostoyevski" ve "Достоевский") ayrı kalır, bunları moderatör birleştirir (F-14).
+- Yazar adları kaynaktaki alfabeyle gelir, bu yüzden Türkçe arayüzde Kiril adlar görünebilir. Yazarın dile göre adını saklamak sonraki adımlarda eklenecek.
 - Kapağı olmayan kitaplar için başlık ve yazar adından üretilen bir kapak gösterilir.
 - Dil bilgisi olmayan baskılar aramadan elenmez.
 
@@ -237,10 +240,10 @@ Tüm yollar `/api/v1` altındadır. 🔒 giriş ister.
 | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/refresh` | Hesap |
 | `POST /auth/forgot-password`, `/auth/reset-password`, `/auth/confirm-email` | Hesap kurtarma ve doğrulama |
 | `GET /me`, `PATCH /me`, `DELETE /me` 🔒 | Kendi profilim, hesap silme |
-| `GET /search?q=&type=work\|author` | Arama |
-| `GET /works/{id}`, `GET /works/{id}/editions` | Kitap ve baskıları |
+| `GET /search/works?q=&lang=`, `GET /search/authors?q=&lang=` | Arama. `isPartial`, dış kaynağın yanıt vermediğini belirtir |
+| `GET /works/{id}?lang=` | Kitap ve baskıları |
 | `GET /works/{id}/posts?type=` | Kitabın paylaşımları |
-| `GET /authors/{id}`, `GET /authors/{id}/works` | Yazar ve kitapları |
+| `GET /authors/{id}?lang=` | Yazar ve kitapları |
 | `PUT` ve `DELETE /works/{id}/follow` 🔒 | Kitabı takip et, bırak |
 | `PUT` ve `DELETE /authors/{id}/follow` 🔒 | Yazarı takip et, bırak |
 | `POST /works/{id}/comments`, `/reviews`, `/quotes` 🔒 | Paylaşım ekle |

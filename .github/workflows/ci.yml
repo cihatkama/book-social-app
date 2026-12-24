@@ -1,0 +1,50 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: dotnet build
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet test --no-build
+      - name: Migrations match the model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --no-build -p src/Modules/Catalog -s src/Api -c CatalogDbContext
+        env:
+          ConnectionStrings__Database: Host=unused
+      - name: The committed API description is up to date
+        run: git diff --exit-code packages/api-client/openapi.json
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: The committed API client is up to date
+        run: npm run generate && git diff --exit-code packages/api-client
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

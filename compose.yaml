@@ -1,0 +1,18 @@
+# Local development database: docker compose up -d
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: booksocial
+      POSTGRES_USER: booksocial
+      POSTGRES_PASSWORD: booksocial
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U booksocial"]
+      interval: 5s
+      retries: 10
+volumes:
+  db-data:

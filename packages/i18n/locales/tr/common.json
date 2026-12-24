@@ -1,0 +1,40 @@
+{
+  "app": { "name": "Book Social", "tagline": "Okurların kitaplar ve alıntılar etrafında buluştuğu yer." },
+  "nav": { "home": "Ana sayfa", "language": "Dil", "skipToContent": "İçeriğe geç" },
+  "search": {
+    "label": "Kitap veya yazar ara",
+    "placeholder": "Kitap adı, yazar veya ISBN",
+    "submit": "Ara",
+    "resultsFor": "“{{query}}” için sonuçlar",
+    "works": "Kitaplar",
+    "authors": "Yazarlar",
+    "count_one": "{{count}} kitap",
+    "count_other": "{{count}} kitap",
+    "empty": "Aramana uyan bir sonuç bulamadık. Yazımı kontrol et ya da daha kısa bir ifade dene.",
+    "partial": "Kitap kaynağımız şu an yanıt vermiyor, bazı sonuçlar eksik olabilir. Biraz sonra yeniden dene."
+  },
+  "work": {
+    "by": "Yazar:",
+    "originalTitle": "Özgün adı",
+    "firstPublished": "İlk yayın yılı",
+    "editions": "Baskılar",
+    "publisher": "Yayınevi",
+    "language": "Dil",
+    "isbn": "ISBN",
+    "unknown": "Bilinmiyor",
+    "coverAlt": "{{title}} kapağı"
+  },
+  "author": {
+    "works": "Kitapları",
+    "noWorks": "Bu yazarın kataloğumuzda henüz kitabı yok."
+  },
+  "status": { "loading": "Yükleniyor…", "retry": "Yeniden dene", "backHome": "Ana sayfaya dön" },
+  "errors": {
+    "unknown": "Bir şeyler ters gitti. Lütfen yeniden dene.",
+    "query_too_short": "En az iki harf veya rakam yaz.",
+    "query_too_long": "Arama metni çok uzun.",
+    "work_not_found": "Bu kitabı bulamadık.",
+    "author_not_found": "Bu yazarı bulamadık.",
+    "page_not_found": "Aradığın sayfa yok."
+  }
+}
